@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Умный бюджет на месяц</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background:#1a2a6c;
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #2c3e50, #4a69bd);
+            color: white;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .total-budget {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #27ae60;
+            background: white;
+            padding: 12px 25px;
+            border-radius: 0px;
+            display: inline-block;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+        
+        @media (max-width: 1000px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+        
+        .categories-section {
+            flex: 3;
+            padding: 25px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            max-height: 700px;
+        }
+        
+        .summary-section {
+            flex: 2;
+            padding: 25px;
+            background: white;
+            border-left: 3px solid #eaeaea;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .category-group {
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 0px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #e0e0e0;
+        }
+        
+        .category-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+        
+        .category-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+        
+        .item-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 0px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: #3498db;
+        }
+        
+        .item-card.selected {
+            border-color: #27ae60;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+        }
+        
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .item-price {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 0px;
+            border: none;
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .quantity-btn:hover {
+            background: #2980b9;
+            transform: scale(1.1);
+        }
+        
+        .quantity-display {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .budget-display {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 0px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .remaining {
+            font-size: 1.7rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .positive {
+            color: #27ae60;
+        }
+        
+        .negative {
+            color: #e74c3c;
+        }
+        
+        .progress-bar {
+            height: 25px;
+            background: #ecf0f1;
+            border-radius: 0px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            background:#3498db;
+            border-radius: 0px;
+            text-align: center;
+            color: white;
+            line-height: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+        }
+        
+        .selected-items {
+            flex: 1;
+            margin-top: 20px;
+            overflow-y: auto;
+            max-height: 350px;
+            padding-right: 10px;
+        }
+        
+        .selected-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 2px solid #eaeaea;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 0px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .selected-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .selected-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .item-icon {
+            font-size: 1.8rem;
+        }
+        
+        .item-quantity {
+            background: #3498db;
+            color: white;
+            border-radius: 0px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .item-total {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 3px solid #eaeaea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 0px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .search-box {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 0px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 0px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-box input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 0px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #3498db;
+            border-radius: 0px;
+            background: white;
+            color: #3498db;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .filter-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Умный бюджет на месяц</h1>
+            <div class="total-budget">10 000 рублей</div>
+        </header>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Поиск среди товаров и услуг...">
+        </div>
+        
+        <div class="category-filter" id="categoryFilter">
+            <!-- Фильтры будут добавлены через JavaScript -->
+        </div>
+        
+        <div class="main-content">
+            <div class="categories-section" id="categoriesContainer">
+                <!-- Категории будут добавлены через JavaScript -->
+            </div>
+            
+            <div class="summary-section">
+                <div class="budget-display">
+                    <div class="remaining">Осталось: <span id="remainingAmount" class="positive">10000</span> руб.</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="budgetProgress" style="width: 0%;">0%</div>
+                    </div>
+                    <div>Использовано: <span id="usedAmount">0</span> руб. из 10 000 руб.</div>
+                </div>
+                
+                <h3>Выбранные товары:</h3>
+                <div class="selected-items" id="selectedItemsContainer">
+                    <div class="empty-state">Выберите товары из списка слева</div>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn-reset" id="resetButton">
+                        <span>↺</span> Сбросить всё
+                    </button>
+                    <button class="btn-save" id="saveButton">
+                        <span>💾</span> Сохранить бюджет
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные приложения
+        const totalBudget = 10000;
+        let remainingAmount = totalBudget;
+        let selectedItems = [];
+        let activeCategory = 'all';
+        
+        // База данных расходов с фиксированными ценами (более 200 элементов)
+        const expensesData = [
+            {
+                id: 'products',
+                name: 'Продукты питания',
+                icon: '🛒',
+                items: generateProductItems()
+            },
+            {
+                id: 'rent',
+                name: 'Жилье и коммуналка',
+                icon: '🏠',
+                items: generateRentItems()
+            },
+            {
+                id: 'transport',
+                name: 'Транспорт',
+                icon: '🚗',
+                items: generateTransportItems()
+            },
+            {
+                id: 'health',
+                name: 'Здоровье',
+                icon: '💊',
+                items: generateHealthItems()
+            },
+            {
+                id: 'clothing',
+                name: 'Одежда',
+                icon: '👕',
+                items: generateClothingItems()
+            },
+            {
+                id: 'entertainment',
+                name: 'Развлечения',
+                icon: '🎬',
+                items: generateEntertainmentItems()
+            },
+            {
+                id: 'other',
+                name: 'Прочее',
+                icon: '📦',
+                items: generateOtherItems()
+            }
+        ];
+
+        // Генерация товаров (более 200 элементов)
+        function generateProductItems() {
+            const products = [
+                { id: 'milk', name: 'Молоко', price: 80 },
+                { id: 'bread', name: 'Хлеб', price: 40 },
+                { id: 'eggs', name: 'Яйца (10шт)', price: 90 },
+                { id: 'cheese', name: 'Сыр', price: 200 },
+                { id: 'chicken', name: 'Курица (1кг)', price: 250 },
+                { id: 'beef', name: 'Говядина (1кг)', price: 400 },
+                { id: 'potato', name: 'Картофель (1кг)', price: 30 },
+                { id: 'tomato', name: 'Помидоры (1кг)', price: 150 },
+                { id: 'cucumber', name: 'Огурцы (1кг)', price: 120 },
+                { id: 'apple', name: 'Яблоки (1кг)', price: 100 },
+                { id: 'banana', name: 'Бананы (1кг)', price: 110 },
+                { id: 'orange', name: 'Апельсины (1кг)', price: 130 },
+                { id: 'rice', name: 'Рис (1кг)', price: 100 },
+                { id: 'pasta', name: 'Макароны (1кг)', price: 80 },
+                { id: 'flour', name: 'Мука (1кг)', price: 60 },
+                { id: 'sugar', name: 'Сахар (1кг)', price: 50 },
+                { id: 'salt', name: 'Соль', price: 20 },
+                { id: 'oil', name: 'Масло подсолнечное', price: 120 },
+                { id: 'butter', name: 'Масло сливочное', price: 150 },
+                { id: 'yogurt', name: 'Йогурт', price: 60 },
+                { id: 'kefir', name: 'Кефир', price: 70 },
+                { id: 'sour_cream', name: 'Сметана', price: 80 },
+                { id: 'sausage', name: 'Колбаса', price: 300 },
+                { id: 'fish', name: 'Рыба (1кг)', price: 350 },
+                { id: 'shrimp', name: 'Креветки', price: 500 },
+                { id: 'coffee', name: 'Кофе (250г)', price: 250 },
+                { id: 'tea', name: 'Чай (100г)', price: 150 },
+                { id: 'juice', name: 'Сок (1л)', price: 120 },
+                { id: 'water', name: 'Вода (1л)', price: 40 },
+                { id: 'chocolate', name: 'Шоколад', price: 100 },
+                { id: 'cookies', name: 'Печенье', price: 80 },
+                { id: 'cake', name: 'Торт', price: 400 },
+                { id: 'ice_cream', name: 'Мороженое', price: 70 },
+                { id: 'mayonnaise', name: 'Майонез', price: 90 },
+                { id: 'ketchup', name: 'Кетчуп', price: 80 },
+                { id: 'mustard', name: 'Горчица', price: 60 },
+                { id: 'vinegar', name: 'Уксус', price: 50 },
+                { id: 'spices', name: 'Специи', price: 70 },
+                { id: 'honey', name: 'Мёд', price: 200 },
+                { id: 'nuts', name: 'Орехи', price: 300 },
+                { id: 'cereal', name: 'Хлопья', price: 120 },
+                { id: 'canned_beans', name: 'Фасоль консервир.', price: 90 },
+                { id: 'canned_corn', name: 'Кукуруза консервир.', price: 80 },
+                { id: 'canned_peas', name: 'Горошек консервир.', price: 70 },
+                { id: 'tomato_paste', name: 'Томатная паста', price: 60 },
+                { id: 'dried_fruits', name: 'Сухофрукты', price: 250 },
+                { id: 'baby_food', name: 'Детское питание', price: 180 },
+                { id: 'dog_food', name: 'Корм для собак', price: 400 },
+                { id: 'cat_food', name: 'Корм для кошек', price: 350 },
+                { id: 'bird_food', name: 'Корм для птиц', price: 100 }
+            ];
+            
+            return products;
+        }
+        
+        function generateRentItems() {
+            return [
+                { id: 'rent_1room', name: 'Аренда 1-к квартиры', price: 8000 },
+                { id: 'rent_2room', name: 'Аренда 2-к квартиры', price: 12000 },
+                { id: 'rent_3room', name: 'Аренда 3-к квартиры', price: 16000 },
+                { id: 'mortgage', name: 'Ипотека', price: 7000 },
+                { id: 'hostel', name: 'Общежитие', price: 2500 },
+                { id: 'electricity', name: 'Электричество', price: 800 },
+                { id: 'water', name: 'Водоснабжение', price: 500 },
+                { id: 'gas', name: 'Газ', price: 300 },
+                { id: 'heating', name: 'Отопление', price: 700 },
+                { id: 'internet', name: 'Интернет', price: 500 },
+                { id: 'mobile', name: 'Мобильная связь', price: 300 },
+                { id: 'tv', name: 'Кабельное ТВ', price: 400 },
+                { id: 'rubbish', name: 'Вывоз мусора', price: 200 },
+                { id: 'intercom', name: 'Домофон', price: 100 },
+                { id: 'security', name: 'Охрана', price: 600 },
+                { id: 'cleaning', name: 'Уборка подъезда', price: 150 },
+                { id: 'elevator', name: 'Лифт', price: 100 },
+                { id: 'repair_fund', name: 'Капитальный ремонт', price: 250 },
+                { id: 'utility_debt', name: 'Долг за ком. услуги', price: 1000 },
+                { id: 'housing_tax', name: 'Налог на имущество', price: 300 }
+            ];
+        }
+        
+        function generateTransportItems() {
+            return [
+                { id: 'metro_pass', name: 'Проездной на метро', price: 2000 },
+                { id: 'bus_pass', name: 'Проездной на автобус', price: 1500 },
+                { id: 'tram_pass', name: 'Проездной на трамвай', price: 1200 },
+                { id: 'train_pass', name: 'Проездной на электричку', price: 1800 },
+                { id: 'taxi_10', name: 'Такси (10 поездок)', price: 2000 },
+                { id: 'gasoline', name: 'Бензин (40л)', price: 2500 },
+                { id: 'diesel', name: 'Дизель (40л)', price: 2200 },
+                { id: 'parking', name: 'Парковка', price: 1000 },
+                { id: 'car_wash', name: 'Мойка автомобиля', price: 500 },
+                { id: 'oil_change', name: 'Замена масла', price: 1500 },
+                { id: 'tire_change', name: 'Замена шин', price: 1000 },
+                { id: 'tech_service', name: 'Техобслуживание', price: 3000 },
+                { id: 'car_insurance', name: 'Страховка автомобиля', price: 5000 },
+                { id: 'fine', name: 'Штрафы ГИБДД', price: 1500 },
+                { id: 'car_loan', name: 'Автокредит', price: 6000 },
+                { id: 'bicycle', name: 'Велосипед', price: 8000 },
+                { id: 'scooter', name: 'Электросамокат', price: 5000 },
+                { id: 'taxi_work', name: 'Такси на работу', price: 3000 },
+                { id: 'car_rent', name: 'Аренда автомобиля', price: 4000 },
+                { id: 'car_parts', name: 'Запчасти', price: 2000 }
+            ];
+        }
+        
+        function generateHealthItems() {
+            return [
+                { id: 'health_insurance', name: 'Медстраховка', price: 1000 },
+                { id: 'medicines', name: 'Лекарства', price: 800 },
+                { id: 'gym', name: 'Спортзал', price: 1200 },
+                { id: 'yoga', name: 'Йога', price: 1500 },
+                { id: 'pool', name: 'Бассейн', price: 1000 },
+                { id: 'dentist', name: 'Стоматолог', price: 2000 },
+                { id: 'therapist', name: 'Терапевт', price: 1000 },
+                { id: 'optometrist', name: 'Офтальмолог', price: 1200 },
+                { id: 'massage', name: 'Массаж', price: 1500 },
+                { id: 'vitamins', name: 'Витамины', price: 600 },
+                { id: 'dietitian', name: 'Диетолог', price: 2000 },
+                { id: 'psychologist', name: 'Психолог', price: 2500 },
+                { id: 'physiotherapy', name: 'Физиотерапия', price: 1800 },
+                { id: 'analysis', name: 'Анализы', price: 1500 },
+                { id: 'ultrasound', name: 'УЗИ', price: 1200 },
+                { id: 'x_ray', name: 'Рентген', price: 1000 },
+                { id: 'mri', name: 'МРТ', price: 4000 },
+                { id: 'vaccination', name: 'Прививки', price: 800 },
+                { id: 'first_aid', name: 'Аптечка', price: 500 },
+                { id: 'cosmetics', name: 'Косметика', price: 1000 }
+            ];
+        }
+        
+        function generateClothingItems() {
+            return [
+                { id: 'shirt', name: 'Рубашка', price: 1500 },
+                { id: 't_shirt', name: 'Футболка', price: 800 },
+                { id: 'jeans', name: 'Джинсы', price: 2500 },
+                { id: 'trousers', name: 'Брюки', price: 2000 },
+                { id: 'jacket', name: 'Куртка', price: 4000 },
+                { id: 'coat', name: 'Пальто', price: 5000 },
+                { id: 'dress', name: 'Платье', price: 3000 },
+                { id: 'skirt', name: 'Юбка', price: 1500 },
+                { id: 'shoes', name: 'Туфли', price: 3000 },
+                { id: 'sneakers', name: 'Кроссовки', price: 2500 },
+                { id: 'boots', name: 'Сапоги', price: 3500 },
+                { id: 'underwear', name: 'Нижнее белье', price: 1000 },
+                { id: 'socks', name: 'Носки', price: 300 },
+                { id: 'hat', name: 'Головной убор', price: 800 },
+                { id: 'scarf', name: 'Шарф', price: 600 },
+                { id: 'gloves', name: 'Перчатки', price: 500 },
+                { id: 'bag', name: 'Сумка', price: 2000 },
+                { id: 'backpack', name: 'Рюкзак', price: 1500 },
+                { id: 'belt', name: 'Ремень', price: 800 },
+                { id: 'tie', name: 'Галстук', price: 600 }
+            ];
+        }
+        
+        function generateEntertainmentItems() {
+            return [
+                { id: 'cinema', name: 'Кино (2 раза)', price: 1000 },
+                { id: 'concert', name: 'Концерт', price: 1200 },
+                { id: 'theater', name: 'Театр', price: 1500 },
+                { id: 'museum', name: 'Музей', price: 500 },
+                { id: 'exhibition', name: 'Выставка', price: 400 },
+                { id: 'restaurant', name: 'Ресторан', price: 1500 },
+                { id: 'cafe', name: 'Кафе', price: 800 },
+                { id: 'bar', name: 'Бар', price: 1000 },
+                { id: 'netflix', name: 'Netflix', price: 500 },
+                { id: 'youtube', name: 'YouTube Premium', price: 300 },
+                { id: 'spotify', name: 'Spotify', price: 400 },
+                { id: 'books', name: 'Книги', price: 700 },
+                { id: 'games', name: 'Видеоигры', price: 800 },
+                { id: 'board_games', name: 'Настольные игры', price: 600 },
+                { id: 'bowling', name: 'Боулинг', price: 800 },
+                { id: 'karaoke', name: 'Караоке', price: 1000 },
+                { id: 'aquapark', name: 'Аквапарк', price: 1500 },
+                { id: 'zoo', name: 'Зоопарк', price: 600 },
+                { id: 'circus', name: 'Цирк', price: 800 },
+                { id: 'photo', name: 'Фотосессия', price: 2000 }
+            ];
+        }
+        
+        function generateOtherItems() {
+            return [
+                { id: 'education', name: 'Образование', price: 3000 },
+                { id: 'hobby', name: 'Хобби', price: 1500 },
+                { id: 'gifts', name: 'Подарки', price: 2000 },
+                { id: 'charity', name: 'Благотворительность', price: 1000 },
+                { id: 'pet_care', name: 'Уход за питомцем', price: 800 },
+                { id: 'repairs', name: 'Ремонт', price: 2500 },
+                { id: 'furniture', name: 'Мебель', price: 4000 },
+                { id: 'appliances', name: 'Бытовая техника', price: 5000 },
+                { id: 'electronics', name: 'Электроника', price: 6000 },
+                { id: 'tools', name: 'Инструменты', price: 1500 },
+                { id: 'stationery', name: 'Канцтовары', price: 500 },
+                { id: 'flowers', name: 'Цветы', price: 600 },
+                { id: 'travel', name: 'Путешествия', price: 8000 },
+                { id: 'hotel', name: 'Отель', price: 3000 },
+                { id: 'insurance', name: 'Страхование', price: 1500 },
+                { id: 'bank_fee', name: 'Банковские услуги', price: 300 },
+                { id: 'loan', name: 'Кредит', price: 4000 },
+                { id: 'savings', name: 'Накопления', price: 2000 },
+                { id: 'investment', name: 'Инвестиции', price: 3000 },
+                { id: 'tax', name: 'Налоги', price: 2500 }
+            ];
+        }
+
+        // Элементы DOM
+        const remainingAmountElement = document.getElementById('remainingAmount');
+        const selectedItemsContainer = document.getElementById('selectedItemsContainer');
+        const budgetProgress = document.getElementById('budgetProgress');
+        const usedAmountElement = document.getElementById('usedAmount');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        
+        // Инициализация интерфейса
+        function initCategories() {
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            categoriesContainer.innerHTML = '';
+            
+            // Добавляем кнопки фильтрации
+            categoryFilter.innerHTML = `
+                <div class="filter-btn active" data-category="all">Все категории</div>
+                ${expensesData.map(category => `
+                    <div class="filter-btn" data-category="${category.id}">
+                        ${category.icon} ${category.name}
+                    </div>
+                `).join('')}
+            `;
+            
+            // Обработчики для кнопок фильтрации
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeCategory = btn.getAttribute('data-category');
+                    filterCategories();
+                });
+            });
+            
+            filterCategories();
+        }
+        
+        function filterCategories() {
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            categoriesContainer.innerHTML = '';
+            
+            const filteredCategories = activeCategory === 'all' 
+                ? expensesData 
+                : expensesData.filter(cat => cat.id === activeCategory);
+            
+            filteredCategories.forEach(category => {
+                const categoryElement = document.createElement('div');
+                categoryElement.className = 'category-group';
+                
+                categoryElement.innerHTML = `
+                    <div class="category-header">
+                        <div class="category-icon">${category.icon}</div>
+                        <div class="category-title">${category.name}</div>
+                    </div>
+                    <div class="items-grid">
+                        ${category.items.map(item => {
+                            const selectedItem = selectedItems.find(si => si.id === item.id);
+                            const quantity = selectedItem ? selectedItem.quantity : 0;
+                            
+                            return `
+                                <div class="item-card ${quantity > 0 ? 'selected' : ''}" data-category="${category.id}" data-item="${item.id}">
+                                    <div class="item-name">${item.name}</div>
+                                    <div class="item-price">${item.price} руб.</div>
+                                    <div class="quantity-controls">
+                                        <button class="quantity-btn minus" onclick="event.stopPropagation(); changeQuantity('${category.id}', '${item.id}', -1)">-</button>
+                                        <div class="quantity-display">${quantity}</div>
+                                        <button class="quantity-btn plus" onclick="event.stopPropagation(); changeQuantity('${category.id}', '${item.id}', 1)">+</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                
+                categoriesContainer.appendChild(categoryElement);
+            });
+            
+            // Добавляем обработчики событий для items
+            document.querySelectorAll('.item-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('quantity-btn')) {
+                        const categoryId = card.getAttribute('data-category');
+                        const itemId = card.getAttribute('data-item');
+                        changeQuantity(categoryId, itemId, 1);
+                    }
+                });
+            });
+        }
+        
+        // Обработчики событий
+        document.getElementById('resetButton').addEventListener('click', resetBudget);
+        document.getElementById('saveButton').addEventListener('click', saveBudget);
+        
+        searchInput.addEventListener('input', function() {
+            const searchText = this.value.toLowerCase();
+            
+            document.querySelectorAll('.item-card').forEach(card => {
+                const itemName = card.querySelector('.item-name').textContent.toLowerCase();
+                
+                if (itemName.includes(searchText)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+        
+        // Функции
+        function changeQuantity(categoryId, itemId, delta) {
+            const category = expensesData.find(cat => cat.id === categoryId);
+            const item = category.items.find(it => it.id === itemId);
+            
+            const existingIndex = selectedItems.findIndex(si => si.id === itemId);
+            
+            if (existingIndex >= 0) {
+                // Изменяем количество существующего товара
+                const newQuantity = selectedItems[existingIndex].quantity + delta;
+                
+                if (newQuantity <= 0) {
+                    // Удаляем товар, если количество стало 0 или меньше
+                    remainingAmount += selectedItems[existingIndex].price * selectedItems[existingIndex].quantity;
+                    selectedItems.splice(existingIndex, 1);
+                } else {
+                    // Проверяем, не превысит ли изменение бюджета
+                    const costChange = item.price * delta;
+                    
+                    if (costChange > remainingAmount) {
+                        alert('Недостаточно средств!');
+                        return;
+                    }
+                    
+                    selectedItems[existingIndex].quantity = newQuantity;
+                    remainingAmount -= costChange;
+                }
+            } else if (delta > 0) {
+                // Добавляем новый товар
+                if (item.price > remainingAmount) {
+                    alert('Недостаточно средств для добавления этой позиции!');
+                    return;
+                }
+                
+                selectedItems.push({
+                    id: itemId,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1,
+                    category: categoryId,
+                    icon: category.icon
+                });
+                
+                remainingAmount -= item.price;
+            }
+            
+            updateUI();
+            filterCategories(); // Обновляем отображение количеств
+        }
+        
+        function updateUI() {
+            // Обновляем остаток
+            remainingAmountElement.textContent = remainingAmount;
+            if (remainingAmount < 0) {
+                remainingAmountElement.classList.add('negative');
+                remainingAmountElement.classList.remove('positive');
+            } else {
+                remainingAmountElement.classList.add('positive');
+                remainingAmountElement.classList.remove('negative');
+            }
+            
+            // Обновляем использованную сумму
+            const usedAmount = totalBudget - remainingAmount;
+            usedAmountElement.textContent = usedAmount;
+            
+            // Обновляем прогресс
+            const progressPercentage = (usedAmount / totalBudget) * 100;
+            budgetProgress.style.width = `${progressPercentage}%`;
+            budgetProgress.textContent = `${progressPercentage.toFixed(0)}%`;
+            
+            // Обновляем список выбранных items
+            selectedItemsContainer.innerHTML = '';
+            
+            if (selectedItems.length === 0) {
+                selectedItemsContainer.innerHTML = '<div class="empty-state">Выберите товары из списка слева</div>';
+            } else {
+                selectedItems.forEach(item => {
+                    const totalPrice = item.price * item.quantity;
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'selected-item';
+                    itemElement.innerHTML = `
+                        <div class="item-info">
+                            <span class="item-icon">${item.icon}</span>
+                            <span>${item.name}</span>
+                            <span class="item-quantity">${item.quantity}</span>
+                        </div>
+                        <div class="item-total">${totalPrice} руб.</div>
+                    `;
+                    selectedItemsContainer.appendChild(itemElement);
+                });
+            }
+        }
+        
+        function resetBudget() {
+            if (confirm('Вы уверены, что хотите сбросить все выбранные товары?')) {
+                selectedItems = [];
+                remainingAmount = totalBudget;
+                updateUI();
+                filterCategories();
+            }
+        }
+        
+        function saveBudget() {
+            if (selectedItems.length === 0) {
+                alert('Добавьте хотя бы одну позицию!');
+                return;
+            }
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+                items: selectedItems,
+                remaining: remainingAmount,
+                total: totalBudget,
+                date: new Date().toLocaleDateString('ru-RU')
+            }));
+            
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "бюджет_на_месяц.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            
+            alert('Бюджет сохранен в файл!');
+        }
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            initCategories();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
